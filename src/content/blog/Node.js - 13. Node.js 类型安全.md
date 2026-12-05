@@ -1,10 +1,8 @@
 ---
 title: 'Node.js - 13. 类型安全'
 description: 'Learn Node.js'
-pubDate: '2026-10-8'
+pubDate: '2026-12-5'
 ---
-
-## Node.js 类型安全
 
 ### Flow
 
@@ -31,16 +29,11 @@ TypeScript 并不采用严格的名义类型检查（Nominal Typing），而是�
 ```
 - target 指定编译过程的目标格式。默认情况下，这里的值为 es5。
 但是，这会产生不必要的额外开销。将目标版本设置为 ES2017，可以显著减少这种额外开销。
-
 - module 告诉编译器应该使用哪种模块系统。
-
 - strict 启用更加严格的类型检查模式。
 例如，隐式使用 any 类型的语句会导致错误。此外，还会启用一些其他检查选项，其中包括严格空值检查（Strict Null Checks）。这意味着 null 和 undefined 不再默认包含在每一种类型中。
-
 - esModuleInterop 启用 CommonJS 与 ECMAScript 模块之间的兼容性支持。
-
 - skipLibCheck 跳过对包含类型声明的文件进行检查。
-
 - forceConsistentCasingInFileNames 禁止在引用同一个文件时使用不同的大小写拼写方式。
 
 ### 集成到开发环境中
@@ -73,15 +66,10 @@ TypeScript 负责类型系统，ESLint 负责代码质量分析。
 }
 ```
 - env 指定源代码应遵循 ECMAScript 2021 标准，并且运行环境为 Node.js。
-
 - extends 定义检查时需要使用哪些预定义规则集。
-
 - parser 将 @typescript-eslint/parser 指定为解析器，并通过 parserOptions 对其进行进一步配置。
-
 - plugins 还需要加载 @typescript-eslint 插件。
-
 - rules 用于定义项目特有的规则。
-
 使用以下命令运行 ESLint：
 ```bash
 npx eslint index.ts
@@ -344,22 +332,19 @@ console.log(ironMan);
 
 // Output: Movie { id: 1, title: 'Iron Man', year: 2008, rating: 4 }
 ```
-###　访问修饰符
+### 访问修饰符
 TypeScript 提供了访问修饰符，可以限制属性和方法的可见范围。总共有三种不同的修饰符：
 - public（公开）
-  
   这是限制最少的访问修饰符。标记为 public 的属性或方法在对象中始终可见，也可以从对象外部访问。如果没有指定访问修饰符，则默认采用 public。
 - protected（受保护）
-  
   标记为 protected 的属性和方法可以在当前类以及派生类（子类）中使用。
 - private（私有）
-  
   private 是限制最严格的访问修饰符。你只能在当前类的内部使用这些属性和方法。
 
-###　继承
+### 继承
 在指定类型时，继承也会发挥作用。例如，如果一个函数允许接收 Movie 类型的参数，那么也可以传入由 Movie 派生的 HorrorMovie 类型。
 
-##　接口（Interfaces）
+## 接口（Interfaces）
 如果你只需要定义一个类的结构，而不需要其中的逻辑，也不需要创建该结构的实例，那么可以使用接口（interface）  
 TypeScript 接口是一种不包含方法具体实现、也不能被实例化的结构定义。不过，与类一样，接口也代表独立的类型，可以用于变量声明和函数签名。  
 在所有允许使用普通类型的地方，都可以使用接口。  
@@ -420,7 +405,7 @@ show(infinityWar);
 
 // Output: Now showing: Avengers: Infinity War
 ```
-##　类型别名（Type Aliases）
+## 类型别名（Type Aliases）
 除了接口之外，TypeScript 还允许使用 type 关键字定义类型别名。  
 类型别名的使用方式与接口类似，但结构上更加简单。  
 接口支持声明合并，而类型别名不支持。两者都可以描述对象结构，也都可以用于类的 implements 和接口的 extends。
@@ -441,7 +426,7 @@ interface ActionMovie extends Movie {
   rating: number;
 }
 ```
-##　泛型（Generics）
+## 泛型（Generics）
 泛型允许你在定义函数和类时使用一个占位类型，并在之后为它指定具体类型。  
 泛型经常用于集合（Collections），也就是存放相同类型对象的集合。在这种情况下，集合的基本结构及其方法最初不依赖于某一种具体类型。但是，当你在应用程序中使用这个集合时，它必须持有具体类型的数据。  
 T 只是一个类型参数名称，并不是 TypeScript 的特殊关键字。也可以使用其他名称。
@@ -475,17 +460,17 @@ console.log(myMovies.getAll());
 // Output: [ Movie { id: 1, title: 'Iron Man', year: 2008 } ]
 ```
 
-##　在 Node.js 应用中使用 TypeScript
+## 在 Node.js 应用中使用 TypeScript
 
 安装 Node.js 的类型定义。
 ```bash
 npm install -D @types/node
 ```
-###　类型定义
+### 类型定义
 DefinitelyTyped 项目（http://definitelytyped.org/）是这些类型定义的来源。通常，类型定义都位于 @types 命名空间下。  
 确保类型定义的版本与你使用的库的版本相匹配。否则，库的 API 可能已经发生变化，TypeScript 就可能在不正确的位置发出警告。
 
-###　创建自定义类型定义
+### 创建自定义类型定义
 假设你的库文件名为 module.js
 ```ts
 module.exports = {
