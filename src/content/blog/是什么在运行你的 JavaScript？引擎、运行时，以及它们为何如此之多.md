@@ -7,8 +7,6 @@ heroImage: '../../assets/what_runs_your_javascript_og.jpg'
 
 你的代码运行在宿主环境中的一个引擎里，但引擎和宿主都不定义这门语言。定义语言的是规范。
 
-![alt text](../../assets/figure-0-conformance-grid-tall@3x.png)
-
 大多数编写 JavaScript 的人，都是在浏览器标签页中，或者通过 `node file.js` 来运行它。但 JavaScript 的运行场景远不止这两种。它可以运行在为微控制器设计的引擎中，这些设备的内存可能只有几 KB；也可以运行在用 Rust、Go 和 Java 编写、嵌入这些语言程序中的引擎里；甚至还有用 JavaScript 本身编写的引擎，以及能够将 JavaScript 编译成原生二进制文件、完全不需要引擎的编译器。[JavaScript 引擎动物园](https://zoo.js.org/?ref=blog.stdlib.io\&utm_source=chatgpt.com)收录了其中一百多种实现。[1](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-1)
 
 这篇文章将介绍理解这份列表所需的基本概念：什么是引擎，什么是运行时，以及为什么它们的数量如此之多。
@@ -21,13 +19,13 @@ JavaScript 的正式名称是 **ECMAScript**（简称 ES），它由一份名为
 
 与规范相配套的是官方测试套件 [**test262**](https://github.com/tc39/test262?ref=blog.stdlib.io\&utm_source=chatgpt.com)：它包含超过 50,000 个小型测试，用于测试语言本身及其国际化 API。[3](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-3) TC39 将这两者分别维护。规范说明语言是什么，而测试套件则用于检查某个实现是否符合规范。许多引擎都会实现这份规范，并使用该测试套件检验自身。
 
-![alt text](../../assets/figure-1-host-and-engine-tall@3x.png)
+![alt text](../../assets/figure-0-conformance-grid-tall@3x.png)
 
 **一份定义，多种实现：**它们之中没有哪一个是参考实现；每一个都遵循同一份文档。
 
 事情一开始并不是这样的。最初只有一种实现：*Mocha*（后来更名为 *LiveScript*），由 Brendan Eich 于 1995 年在 Netscape 编写。1995 年 12 月，这门语言被重新命名为 JavaScript，并于次年 3 月随 Netscape Navigator 2.0 发布。与此同时，微软的人也在开发后来被称为 *JScript* 的东西——本质上就是 Internet Explorer 对 Netscape JavaScript 的回应。根据 Allen Wirfs-Brock 和 Brendan Eich 对这段历史的记述，在这门语言诞生后的第一年，Web 开发者就已经开始“遇到 Netscape 的 JavaScript 与微软逆向工程实现之间的互操作性问题”。[4](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-4) 两种浏览器、两种引擎，网页在不同浏览器中的表现也不一样。标准化工作于 1996 年在 Ecma International 启动，第一份以 ECMAScript 命名的标准则于 1997 年发布。[4](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-4) 下方的时间线从那时开始，一直延伸到 ESNext（对未来版本的一种非正式称呼）。[5](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-5)
 
-![alt text](../../assets/figure-2-browser-tall@3x.png)
+![alt text](../../assets/figure-a-implementation-to-specification-tall@3x.png)
 
 **先有实现，后有规范：**这门语言最初就是 Netscape 所发布的东西，后来 ECMA-262 才出现，用来确立一个统一的定义。ECMAScript 的版本简称 ES，最初采用数字编号，直到第六版；第六版同时也是第一个采用年份命名的版本，即 ES2015。资料来源：[Wirfs-Brock 和 Eich](https://doi.org/10.1145/3386327?ref=blog.stdlib.io\&utm_source=chatgpt.com)；[Ecma，ECMA-262](https://ecma-international.org/publications-and-standards/standards/ecma-262/?ref=blog.stdlib.io\&utm_source=chatgpt.com)；[tc39.es/ecma262](https://tc39.es/ecma262/?ref=blog.stdlib.io\&utm_source=chatgpt.com)。
 
@@ -47,19 +45,19 @@ ECMA-262 的范围比你想象的要窄。规范定义了数字、字符串、�
 
 这些功能来自运行代码的程序。引擎总是存在于某个提供其他功能的环境之中，这个环境就是它的*宿主*（其中一些宿主也被称为**运行时**）。你将 JavaScript 文件交给宿主；宿主内部的引擎负责执行代码；而所有与外部世界交互的功能，例如页面、文件、网络和定时器，都由宿主提供。
 
-![alt text](../../assets/figure-3-types-of-hosts-tall@3x.png)
+![alt text](../../assets/figure-1-host-and-engine-tall@3x.png)
 
 **引擎负责实现语言：**所有与外部世界交互的功能都来自宿主。来源：MDN，《Language and runtime》。
 
 浏览器是大多数人最先接触到的宿主。你打开一个网页，浏览器就会运行其中的 JavaScript。浏览器内部某处存在一个负责执行代码的部分，也就是引擎。在 Chrome 中，这个引擎就是 V8：Chrome 将代码交给 V8，同时提供页面、网络和定时器。Firefox 通过自己的引擎 [SpiderMonkey](https://spidermonkey.dev/?ref=blog.stdlib.io\&utm_source=chatgpt.com) 做同样的事情；Safari 则使用 JavaScriptCore。如果你读过 [*Write It Like C*](https://blog.stdlib.io/write-it-like-c-what-v8s-optimizing-compilers-explain-about-the-zen-of-stdlib/?utm_source=chatgpt.com)，那篇文章聚焦于一个引擎——V8。而在这里，我们将把视角放宽。
 
-![alt text](../../assets/figure-4-inside-the-engine-tall@3x.png)
+![alt text](../../assets/figure-2-browser-tall@3x.png)
 
 **每种浏览器的结构都相同：**变化的只是方框内部的名称。来源：[MDN，《JavaScript implementations》](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/JavaScript_technologies_overview?ref=blog.stdlib.io\&utm_source=chatgpt.com#javascript_implementations)，阅读日期：2026 年 11 月 16 日。
 
 浏览器只是众多宿主类型中的一种。像 [Node.js](https://nodejs.org/en?ref=blog.stdlib.io\&utm_source=chatgpt.com) 这样的运行时提供文件、网络和模块功能。像 [MicroQuickJS](https://github.com/bellard/mquickjs?ref=blog.stdlib.io\&utm_source=chatgpt.com) 附带的 Shell，则提供一个简易命令行环境。像 [Moddable SDK](https://www.moddable.com/?ref=blog.stdlib.io\&utm_source=chatgpt.com) 这样的设备 SDK（软件开发工具包）提供硬件、网络和图形功能。而像 [scriptc](https://scriptc.dev/?ref=blog.stdlib.io\&utm_source=chatgpt.com) 这样的编译器则是个例外：它生成的程序运行时内部不包含任何引擎。
 
-![alt text](../../assets/figure-a-implementation-to-specification-tall@3x.png)
+![alt text](../../assets/figure-3-types-of-hosts-tall@3x.png)
 
 **编译器是个例外：**用 scriptc 自己的话说：“编译后的程序不嵌入 JavaScript 引擎……”
 
@@ -86,7 +84,7 @@ ECMA-262 的范围比你想象的要窄。规范定义了数字、字符串、�
 
 不同引擎的实现并不相同。有些引擎会跳过某些步骤：QuickJS 不生成 AST，而是直接生成字节码；[Elk](https://cesanta.com/elk?ref=blog.stdlib.io\&utm_source=chatgpt.com) 则直接解释源代码。[14](https://blog.stdlib.io/what-runs-your-javascript/?utm_source=chatgpt.com#gh-fn-14) 还有一些工具会采用提前编译的方式，在程序运行时完全不需要引擎。
 
-![alt text](../../assets/what_runs_your_javascript_og.png)
+![alt text](../../assets/figure-4-inside-the-engine-tall@3x.png)
 
 **图示阅读方式：**白色方框表示代码在不同阶段的形式，箭头旁边标注了负责执行转换的组件，以及解析器生成的语法树。不同引擎的实现有所不同：QuickJS 跳过语法树，Elk 直接解释源代码，还有一些工具采用提前编译的方式。
 
