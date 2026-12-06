@@ -306,7 +306,7 @@ constructor(id: number) {
   this.id = id;
 }
 ```
-###　方法
+### 方法
 对于 TypeScript 中的方法，类型标注规则与普通函数相同。  
 ```ts
 class Movie {
